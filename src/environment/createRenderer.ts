@@ -3,6 +3,9 @@ import { createCamera } from './createCamera'
 import { createScene } from './createScene'
 import { createTree } from './createTree'
 
+import { createSnow } from './createSnow'
+import { bindTree } from './treeInteraction'
+
 export function createRenderer(host: HTMLElement) {
   const canvas = document.createElement('canvas')
   const context = canvas.getContext('webgl2', { alpha: true, antialias: false })
@@ -12,28 +15,36 @@ export function createRenderer(host: HTMLElement) {
   renderer.setClearColor(0x000000, 0)
   const world = createScene()
   const { camera, resize } = createCamera()
-  const tree = world.debug ? null : createTree(world.treeGroup)
+  const snow = world.debug ? null : createSnow(world.snowGroup)
+  const tree = snow && createTree(world.treeGroup, snow.scatter)
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
   host.appendChild(canvas)
 
-  let needsRender = true
+  const unbind = tree && bindTree(host, tree, motion)
+  let ready = false
   let frame: number | undefined
   let previous: number | undefined
 
   function draw(now: number) {
     frame = undefined
-    if (tree && !motion.matches) {
-      const changed = tree.update(previous === undefined ? 0 : Math.min((now - previous) / 1000, 0.1))
+    if (tree && snow) {
+      const reduced = motion.matches
+      const delta = previous === undefined ? 0 : Math.min((now - previous) / 1000, reduced ? .3 : .05)
+      if (delta && delta < (reduced ? .25 : .03)) {
+        schedule()
+        return
+      }
       previous = now
+      world.snowGroup.visible = !reduced
+      tree.update(delta, reduced)
+      if (!reduced) snow.update(delta)
       schedule()
-      if (!changed && !needsRender) return
     }
-    needsRender = false
     renderer.render(world.scene, camera)
   }
 
   function schedule() {
-    if (frame === undefined) frame = requestAnimationFrame(draw)
+    if (ready && !document.hidden && frame === undefined) frame = requestAnimationFrame(draw)
   }
 
   function stop() {
@@ -44,20 +55,27 @@ export function createRenderer(host: HTMLElement) {
 
   const observer = new ResizeObserver(([entry]) => {
     const { width, height } = entry.contentRect
-    if (!width || !height) return stop()
+    ready = !!width && !!height
+    if (!ready) return stop()
     renderer.setDrawingBufferSize(width, height, Math.min(window.devicePixelRatio, 2))
     resize(width, height)
     tree?.resize(width, height)
-    needsRender = true
-    if (motion.matches) tree?.update(0)
+    snow?.resize(width, height)
     schedule()
   })
+  function visibility() {
+    if (document.hidden) stop()
+    else schedule()
+  }
+  document.addEventListener('visibilitychange', visibility)
   observer.observe(host)
   motion.addEventListener('change', schedule)
   canvas.addEventListener('webglcontextlost', stop)
   canvas.addEventListener('webglcontextrestored', schedule)
 
   return () => {
+    unbind?.()
+    document.removeEventListener('visibilitychange', visibility)
     observer.disconnect()
     motion.removeEventListener('change', schedule)
     canvas.removeEventListener('webglcontextlost', stop)

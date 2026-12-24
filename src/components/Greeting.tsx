@@ -1,8 +1,8 @@
 export default function Greeting({ isChristmasMode }: { isChristmasMode: boolean }) {
+  if (isChristmasMode) return null
   return (
     <h1>
-      <span aria-hidden={isChristmasMode}>Hey, Uday. Ready to dive in?</span>
-      <span aria-hidden={!isChristmasMode}>Make a wish.</span>
+      <span>Hey, Uday. Ready to dive in?</span>
     </h1>
   )
 }

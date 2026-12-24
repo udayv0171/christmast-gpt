@@ -12,7 +12,7 @@
   pointer-events: none;
 }
 
-/* Align the controls with the two breaks in the foliage. */
+/* Keep the composer aligned with the lower tier. */
 main:has(.christmas-environment) {
   container-type: inline-size;
 }
@@ -22,6 +22,7 @@ main:has(.christmas-environment) {
   top: calc(13.5 * var(--cell));
 }
 
-.christmas-environment ~ .home h1 {
-  bottom: calc(100% + max(6px, 23 * var(--cell) - 42px));
+.christmas-environment:has(canvas) {
+  pointer-events: auto;
+  touch-action: pan-y;
 }

@@ -1,15 +1,17 @@
 import { BufferAttribute, BufferGeometry, Group, Points, PointsMaterial } from 'three'
 
+import { snowConfig as config } from './snowConfig'
+
 const { sin, cos, abs, PI, max, min } = Math
 
 // A 104-cell silhouette. Heights are measured down from the star.
 const tiers = [
-  { top: 15, bottom: 36, inner: 0, outer: 25, lobes: 7 },
-  { top: 47, bottom: 58, inner: 18, outer: 36, lobes: 8 },
+  { top: 15, bottom: 39, inner: 0, outer: 25, lobes: 7 },
+  { top: 42, bottom: 58, inner: 18, outer: 36, lobes: 8 },
   { top: 72, bottom: 89, inner: 27, outer: 45, lobes: 9 },
 ]
 
-export function createTree(group: Group) {
+export function createTree(group: Group, scatter: (x: number, y: number, impulse: number) => void) {
   const geometry = new BufferGeometry()
   const positions = new BufferAttribute(new Float32Array(3 * 12000), 3)
   const colors = new BufferAttribute(new Float32Array(3 * 12000), 3)
@@ -34,12 +36,47 @@ export function createTree(group: Group) {
   // Sample a fluted 3D skirt, keeping only the nearest surface per grid cell.
   const depth = new Float32Array(104 * 100)
   const shade = new Float32Array(depth.length)
-  function draw(turn: number) {
+  const visible = new Uint8Array(depth.length)
+  const settled = new Float32Array(depth.length)
+  const exposure = new Float32Array(depth.length)
+  const coverage = new Float32Array(tiers.length)
+  let offset = 0
+  let velocity = 0
+  let cursor = 0
+  let target = 0
+  let impulse = 0
+
+  function hit(x: number, y: number) {
+    const col = Math.round((x - offset) / group.scale.x) + 50
+    const row = Math.round(52 - y / group.scale.y)
+    if (col < 1 || col > 98) return false
+    for (let r = row - 1; r <= row + 1; r++) {
+      for (let c = col - 1; c <= col + 1; c++) {
+        if (visible[r * 100 + c]) return true
+      }
+    }
+    return false
+  }
+
+  function shake(amount: number, speed: number, reduced: boolean) {
+    for (let i = 0; i < coverage.length; i++) {
+      coverage[i] = max(0, coverage[i] - amount * (1.1 - i * .1))
+    }
+    if (!reduced) {
+      velocity = max(-500, min(500, velocity + speed * min(.32, amount * 6)))
+      if (abs(speed) > abs(impulse)) impulse = speed
+    }
+    lastTick = -1
+  }
+
+  function draw(turn: number, dt: number) {
     count = 0
     depth.fill(-1)
+    visible.fill(0)
     const scale = 1 + .055 * turn
-    const yaw = turn * 1.04
-    for (const [index, tier] of tiers.entries()) {
+    const yaw = turn * 1.04 + cursor + offset * .005
+    for (let index = 0; index < tiers.length; index++) {
+      const tier = tiers[index]
       for (let i = -160; i <= 160; i++) {
         const angle = i * PI / 320
         const a = angle + yaw + index * .32
@@ -59,6 +96,7 @@ export function createTree(group: Group) {
           const z = radius * front
           if (z <= depth[k]) continue
           depth[k] = z
+          exposure[k] = t
           const hollow = cos(a * tier.lobes + 1.4 + index) + cos(7 * (t - .57))
           const shadow = max(0, cos(a * 3.2 - 3)) * turn
           shade[k] = (light - .32 * t * t + .09 * lobe) *
@@ -68,13 +106,35 @@ export function createTree(group: Group) {
     }
 
     for (let k = 0; k < depth.length; k++) {
-      if (depth[k] < 0) continue
+      if (depth[k] < 0) {
+        settled[k] = 0
+        continue
+      }
       const x = k % 100 - 50
       const y = Math.floor(k / 100)
       const light = shade[k]
       const grain = ((k * 2654435761) >>> 24) / 256
       const threshold = (x + y) % 2 ? .09 + grain * .19 : .85 + grain * .64
-      if (light > threshold) dot(x, y, depth[k], min(1, .05 + light * light * (.78 + grain * .32)))
+      if (light <= threshold) {
+        settled[k] = 0
+        continue
+      }
+      visible[k] = 1
+      const tier = y < 42 ? 0 : y < 72 ? 1 : 2
+      // Stable, clustered patches advance down each skirt from the exposed rim.
+      const patch = .09 * sin(x * .38 + y * .59) + .06 * cos(x * .74 - y * .22)
+      const t = exposure[k]
+      const rank = (tier === 0 ? t * t : t * (.75 + .25 * t)) + patch + .18 * (grain - .5)
+      const covered = max(.008 + grain * .04, rank) < coverage[tier]
+      const old = settled[k]
+      if (impulse && !covered && old > .65 && grain < .48) {
+        scatter(x * group.scale.x + offset, (52 - y) * group.scale.y, impulse)
+      }
+      const snow = settled[k] = covered ? min(1, old + dt * 5) : max(0, old - dt * 4)
+      const green = min(1, .05 + light * light * (.78 + grain * .32)) * (1 - snow)
+      const white = snow * (.76 + .23 * grain)
+      positions.setXYZ(count, x, 52 - y, depth[k])
+      colors.setXYZ(count++, .042 * green + white, .68 * green + white, .25 * green + white)
     }
 
     for (let y = 96; y <= 104; y++) {
@@ -107,16 +167,29 @@ export function createTree(group: Group) {
     lastTick = -1
   }
 
-  function update(delta: number) {
-    elapsed += delta
+  let pending = 0
+  function update(delta: number, reduced: boolean) {
+    if (!reduced) elapsed += delta
+    pending += delta
+    if (reduced) offset = velocity = cursor = 0
+    else {
+      cursor += (target - cursor) * (1 - Math.exp(-delta * 4))
+      velocity += (-180 * offset - config.springDamping * velocity) * delta
+      offset += velocity * delta
+    }
+    group.position.x = offset
     const tick = Math.floor(elapsed * 20)
-    if (lastTick === tick) return false
+    if (!reduced && lastTick === tick && !impulse) return
     lastTick = tick
+    for (let i = 0; i < coverage.length; i++) {
+      coverage[i] = min(config.maxCoverage, coverage[i] +
+        pending * config.maxCoverage / (config.accumulationSeconds * (.93 + .07 * i)))
+    }
     const phase = (elapsed % 10) / 10
     const t = min(1, max(0, (min(phase, 1 - phase) - .06) / .32))
-    draw(t * t * (3 - 2 * t))
-    return true
+    draw(t * t * (3 - 2 * t), pending)
+    impulse = pending = 0
   }
 
-  return { resize, update }
+  return { resize, update, hit, shake, look: (x: number) => { target = x * .32 } }
 }
