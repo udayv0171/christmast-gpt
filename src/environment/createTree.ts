@@ -22,13 +22,15 @@ export function createTree(group: Group, scatter: (x: number, y: number, impulse
   points.frustumCulled = false
   group.add(points)
 
+  let flash = 2
   let count = 0
   let elapsed = 0
   let lastTick = -1
 
+  let flare = 0
   function dot(x: number, y: number, z: number, light: number, gold = false) {
     positions.setXYZ(count, x, 52 - y, z)
-    if (gold) colors.setXYZ(count, light, light * .71, light * .18)
+    if (gold) colors.setXYZ(count, light, light * (.71 + .29 * flare), light * (.18 + .75 * flare))
     else colors.setXYZ(count, .042 * light, .68 * light, .25 * light)
     count++
   }
@@ -132,7 +134,8 @@ export function createTree(group: Group, scatter: (x: number, y: number, impulse
       }
       const snow = settled[k] = covered ? min(1, old + dt * 5) : max(0, old - dt * 4)
       const green = min(1, .05 + light * light * (.78 + grain * .32)) * (1 - snow)
-      const white = snow * (.76 + .23 * grain)
+      const wave = max(0, 1 - abs(y - (flash - .12) * 115) / 17)
+      const white = snow * (.76 + .23 * grain) + .24 * wave * wave
       positions.setXYZ(count, x, 52 - y, depth[k])
       colors.setXYZ(count++, .042 * green + white, .68 * green + white, .25 * green + white)
     }
@@ -170,6 +173,8 @@ export function createTree(group: Group, scatter: (x: number, y: number, impulse
   let pending = 0
   function update(delta: number, reduced: boolean) {
     if (!reduced) elapsed += delta
+    flash = reduced ? 2 : min(2, flash + delta)
+    flare = max(0, 1 - abs(flash - .22) / .22)
     pending += delta
     if (reduced) offset = velocity = cursor = 0
     else {
@@ -191,5 +196,5 @@ export function createTree(group: Group, scatter: (x: number, y: number, impulse
     impulse = pending = 0
   }
 
-  return { resize, update, hit, shake, look: (x: number) => { target = x * .32 } }
+  return { resize, update, hit, shake, illuminate: () => { flash = 0 }, look: (x: number) => { target = x * .32 } }
 }

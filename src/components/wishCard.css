@@ -1,0 +1,48 @@
+.wish-layer, .wish-layer:focus-visible {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: auto;
+  padding: 58px 16px;
+  outline: none;
+}
+
+main:has(.wish-layer) header {
+  z-index: 1;
+}
+
+.wish-panel {
+  margin: auto;
+  width: min(100%, 540px);
+  min-width: 0;
+  text-align: center;
+}
+
+.wish-panel canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+  transition: transform 180ms ease-out;
+}
+
+.wish-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.wish-actions button {
+  width: auto;
+  border-radius: 20px;
+  font-size: 14px;
+  padding: 0 16px;
+  border: 1px solid #ffffff38;
+}
+
+.wish-fallback {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

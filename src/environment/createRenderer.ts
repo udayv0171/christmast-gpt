@@ -21,6 +21,17 @@ export function createRenderer(host: HTMLElement) {
   host.appendChild(canvas)
 
   const unbind = tree && bindTree(host, tree, motion)
+  function celebrate() {
+    if (!tree || !snow || motion.matches) return
+    tree.illuminate()
+    const unit = world.treeGroup.scale.x
+    for (let i = 0; i < 18; i++) {
+      const side = i % 2 ? 1 : -1
+      const tier = i % 3
+      snow.scatter(side * (20 + tier * 9) * unit, (15 - tier * 25) * unit, side * 80)
+    }
+  }
+  host.addEventListener('wish', celebrate)
   let ready = false
   let frame: number | undefined
   let previous: number | undefined
@@ -74,6 +85,7 @@ export function createRenderer(host: HTMLElement) {
   canvas.addEventListener('webglcontextrestored', schedule)
 
   return () => {
+    host.removeEventListener('wish', celebrate)
     unbind?.()
     document.removeEventListener('visibilitychange', visibility)
     observer.disconnect()
