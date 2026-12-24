@@ -1,0 +1,222 @@
+@import './variables.css';
+
+body {
+  background: var(--background);
+  color: var(--text-primary);
+  font: 400 16px/24px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+button, textarea {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  border: 0;
+}
+
+button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 150ms, color 150ms, filter 150ms;
+}
+
+button:hover {
+  background: var(--hover-background);
+  color: var(--text-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+aside {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar-width);
+  background: var(--sidebar-background);
+  box-shadow: 1px 0 var(--sidebar-divider);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0 12px;
+  gap: 8px;
+}
+
+nav {
+  margin-top: 8px;
+  color: var(--icon-primary);
+}
+
+[aria-current] {
+  background: var(--composer-background);
+  color: var(--text-primary);
+}
+
+[aria-current] svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.9;
+}
+
+.utility {
+  margin-top: auto;
+  color: #ccc;
+}
+
+.utility svg, .avatar {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.8;
+}
+
+.avatar {
+  border-radius: 50%;
+  background: var(--avatar);
+  color: white;
+  font-size: 9px;
+}
+
+main {
+  position: relative;
+  margin-left: var(--sidebar-width);
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 0 16px;
+}
+
+header {
+  display: flex;
+  gap: 8px;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+header [aria-pressed] {
+  color: white;
+}
+
+header [aria-pressed="true"] {
+  background: white;
+  color: black;
+}
+
+.home {
+  width: min(100%, 768px);
+  min-width: 0;
+  position: relative;
+}
+
+h1 {
+  display: grid;
+  position: absolute;
+  bottom: calc(100% + 33px);
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(19px, 5vw, 24px);
+  font-weight: 400;
+  line-height: 32px;
+}
+
+h1 span {
+  grid-area: 1 / 1;
+  transition: opacity 250ms ease;
+}
+
+h1 span[aria-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 7px;
+  background: var(--composer-background);
+  border: 1px solid var(--composer-border);
+  border-radius: 26px;
+}
+
+textarea {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  max-height: min(216px, 35dvh);
+  margin: 6px 0;
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+textarea::placeholder {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+.model {
+  display: block;
+  width: auto;
+  padding: 0 12px;
+  border-radius: 18px;
+  white-space: nowrap;
+}
+
+.model span {
+  color: #ccc;
+}
+
+.composer .voice {
+  background: var(--voice-button);
+  color: white;
+}
+
+.composer .send {
+  background: var(--text-primary);
+  color: var(--background);
+}
+
+.voice:hover, .send:hover {
+  filter: brightness(1.14);
+}
+
+.composer .lucide-plus { stroke-width: 2; }
+.composer .lucide-mic { stroke-width: 1.65; }
+.composer .lucide-arrow-up { stroke-width: 2.2; }
+
+@media (max-width: 560px) {
+  main { padding: 0 10px; }
+  .model { display: none; }
+  .composer { gap: 4px; }
+}
+
+@media (max-width: 420px), (max-height: 360px) {
+  aside { display: none; }
+  main { margin-left: 0; }
+}
+
+@media (max-height: 480px) {
+  h1 { bottom: calc(100% + 10px); }
+  textarea { max-height: 24dvh; }
+}

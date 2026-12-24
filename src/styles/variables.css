@@ -1,0 +1,15 @@
+:root {
+  --background: #000;
+  --sidebar-background: #000;
+  --sidebar-divider: #141414;
+  --composer-background: #1c1c1c;
+  --composer-border: #262626;
+  --text-primary: #ededed;
+  --text-secondary: #adadad;
+  --icon-primary: #bcbcbc;
+  --hover-background: #242424;
+  --voice-button: #2d68c7;
+  --sidebar-width: 52px;
+  --avatar: #d76eae;
+  --focus: #89b8ff;
+}
