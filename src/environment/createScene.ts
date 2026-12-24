@@ -10,7 +10,8 @@ export function createScene() {
   effectsGroup.name = 'effectsGroup'
   scene.add(treeGroup, snowGroup, effectsGroup)
 
-  if (import.meta.env.DEV && new URLSearchParams(location.search).get('debugParticles') === '1') {
+  const debug = import.meta.env.DEV && new URLSearchParams(location.search).get('debugParticles') === '1'
+  if (debug) {
     const geometry = new BufferGeometry()
     const positions = []
     for (let i = -4; i <= 4; i++) positions.push(i * 32, i * 32, 0)
@@ -39,5 +40,5 @@ export function createScene() {
     scene.clear()
   }
 
-  return { scene, treeGroup, snowGroup, effectsGroup, dispose }
+  return { debug, scene, treeGroup, snowGroup, effectsGroup, dispose }
 }

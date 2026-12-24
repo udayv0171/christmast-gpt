@@ -11,3 +11,17 @@
   height: 100%;
   pointer-events: none;
 }
+
+/* Align the controls with the two breaks in the foliage. */
+main:has(.christmas-environment) {
+  container-type: inline-size;
+}
+
+.christmas-environment ~ .home {
+  --cell: min(.75dvh, calc(.97cqw + .25px));
+  top: calc(13.5 * var(--cell));
+}
+
+.christmas-environment ~ .home h1 {
+  bottom: calc(100% + max(6px, 23 * var(--cell) - 42px));
+}
