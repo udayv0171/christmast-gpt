@@ -67,6 +67,10 @@ function miniature(ctx: CanvasRenderingContext2D, x: number, y: number) {
       ctx.fillRect(col * 1.75 - .9, row * 1.75 + 6, 1.85, 1.85)
     }
   }
+  for (const [i, [col, row]] of [[0, 4], [-3, 7], [4, 10], [-5, 13], [1, 13], [7, 17], [-8, 18], [-1, 19]].entries()) {
+    ctx.fillStyle = i % 2 ? '#c99531' : '#d94b4b'
+    ctx.fillRect(col * 1.75 - 1.4, row * 1.75 + 5.5, 2.8, 2.8)
+  }
   ctx.restore()
 }
 
@@ -106,7 +110,7 @@ export async function drawWish(canvas: HTMLCanvasElement, wish: Wish) {
   ctx.font = font
   lines.forEach((line, i) => ctx.fillText(line, 40, 125 + (i + 1) * step, 460))
   ctx.font = 'italic 17px Georgia, serif'
-  ctx.fillText('Merry Christmas.', 36, height - 36)
+  ctx.fillText('Ravwolf wishes you a Merry Christmas.', 36, height - 36, 401)
   miniature(ctx, 478, height - 73)
 
   // Reuse one small tile of paper fibres across even very tall cards.

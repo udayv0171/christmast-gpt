@@ -1,0 +1,42 @@
+.composer:has(.composer-art) { position: relative; }
+.composer-art {
+  position: absolute;
+  inset: auto 0 100%;
+  height: 0;
+  pointer-events: none;
+  font-size: clamp(1.45px, .32vw, 2px);
+}
+.presents, .ravwolf {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+}
+.presents { left: 7%; }
+.ravwolf { right: 6%; }
+.gift { width: 13em; }
+.presents .gift:first-child { width: 19em; }
+.presents .gift:nth-child(2) { width: 16em; margin-left: -4em; }
+.presents .gift:last-child { margin-left: -3em; }
+.wolf { width: 34em; margin-left: -3em; overflow: visible; pointer-events: auto; }
+.wolf-head { transform-origin: 11px 18px; }
+@media (prefers-reduced-motion: no-preference) {
+  .wolf-head { transform: var(--look); transition: transform .24s ease-out; }
+  .home[inert] .wolf-head { transform: rotate(-15deg); transition-duration: .16s; }
+  .eyes { transform-origin: 0 2px; animation: blink 5.6s infinite; }
+  .tail { transform-origin: 2px 12px; animation: wag 6s infinite; }
+  .wolf:hover .ears { transform-origin: 11px 8px; animation: twitch .38s; }
+}
+@keyframes blink {
+  0%, 43%, 46%, 91%, 94%, 100% { transform: scaleY(1); }
+  44.5%, 92.5% { transform: scaleY(.25); }
+}
+@keyframes wag {
+  0%, 55%, 85%, 100% { transform: rotate(0); }
+  64%, 78% { transform: rotate(-8deg); }
+  71% { transform: rotate(4deg); }
+}
+@keyframes twitch {
+  30% { transform: rotate(-6deg) scaleY(.86); }
+  65% { transform: rotate(4deg); }
+}

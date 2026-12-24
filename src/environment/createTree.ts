@@ -1,5 +1,6 @@
 import { BufferAttribute, BufferGeometry, Group, Points, PointsMaterial } from 'three'
 
+import { createDecorations } from './decorations'
 import { snowConfig as config } from './snowConfig'
 
 const { sin, cos, abs, PI, max, min } = Math
@@ -21,6 +22,7 @@ export function createTree(group: Group, scatter: (x: number, y: number, impulse
   const points = new Points(geometry, material)
   points.frustumCulled = false
   group.add(points)
+  const decorations = createDecorations(group, tiers)
 
   let flash = 2
   let count = 0
@@ -147,6 +149,8 @@ export function createTree(group: Group, scatter: (x: number, y: number, impulse
       }
     }
 
+    decorations.draw(yaw, scale, elapsed)
+
     // Project a five-point outline as the crown turns.
     for (let i = 0; i < 10; i++) {
       const a = i * PI / 5
@@ -156,7 +160,7 @@ export function createTree(group: Group, scatter: (x: number, y: number, impulse
         const u = j / 3
         const x = sin(a) * r * (1 - u) + sin(b) * (10 - r) * u
         const y = cos(a) * r * (1 - u) + cos(b) * (10 - r) * u
-        dot(x * cos(yaw) * 1.12, 6.5 - y * .92, x * sin(yaw), .95, true)
+        dot(x * cos(yaw) * 1.12, 6.5 - y * .92, x * sin(yaw), 1.055 + .08 * sin(elapsed * 1.65), true)
       }
     }
     geometry.setDrawRange(0, count)
@@ -166,6 +170,7 @@ export function createTree(group: Group, scatter: (x: number, y: number, impulse
   function resize(width: number, height: number) {
     const unit = min(height * .0075, width * .0097)
     group.scale.setScalar(unit)
+    decorations.resize(unit)
     material.size = max(1, unit * .98)
     lastTick = -1
   }

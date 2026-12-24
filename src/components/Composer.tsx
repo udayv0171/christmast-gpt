@@ -1,3 +1,4 @@
+import ComposerArt from './ComposerArt'
 import { useLayoutEffect, useRef } from 'react'
 import { ArrowUp, Mic, Plus } from 'lucide-react'
 
@@ -19,6 +20,7 @@ export default function Composer({ placeholder, value, onChange, onSubmit }: Pro
 
   return (
     <div className="composer">
+      {onSubmit && <ComposerArt />}
       <button aria-label="Add"><Plus strokeWidth={1.8} /></button>
       <textarea
         aria-label={placeholder}
