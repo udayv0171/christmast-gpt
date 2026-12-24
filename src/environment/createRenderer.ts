@@ -23,6 +23,7 @@ export function createRenderer(host: HTMLElement) {
   const unbind = tree && bindTree(host, tree, motion)
   function celebrate() {
     if (!tree || !snow || motion.matches) return
+    draft = ''
     tree.illuminate()
     const unit = world.treeGroup.scale.x
     for (let i = 0; i < 18; i++) {
@@ -32,6 +33,17 @@ export function createRenderer(host: HTMLElement) {
     }
   }
   host.addEventListener('wish', celebrate)
+  const field = host.parentElement?.querySelector('textarea')
+  let draft = field?.value ?? ''
+  tree?.typing(draft.length, false)
+  function onInput(event: Event) {
+    const next = field?.value ?? ''
+    const inserted = next.length > draft.length ||
+      (event instanceof InputEvent && event.inputType.startsWith('insert') && next !== draft)
+    tree?.typing(next.length, inserted)
+    draft = next
+  }
+  field?.addEventListener('input', onInput)
   let ready = false
   let frame: number | undefined
   let previous: number | undefined
@@ -86,6 +98,7 @@ export function createRenderer(host: HTMLElement) {
 
   return () => {
     host.removeEventListener('wish', celebrate)
+    field?.removeEventListener('input', onInput)
     unbind?.()
     document.removeEventListener('visibilitychange', visibility)
     observer.disconnect()
