@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ChristmasEnvironment from "./environment/ChristmasEnvironment"
 import Sidebar from './components/Sidebar'
 import Header from './components/Header'
 import Greeting from './components/Greeting'
@@ -12,6 +13,7 @@ export default function App() {
     <>
       <Sidebar />
       <main>
+        {isChristmasMode && <ChristmasEnvironment />}
         <Header
           isChristmasMode={isChristmasMode}
           onToggle={() => setIsChristmasMode(active => !active)}
